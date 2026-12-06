@@ -4,7 +4,18 @@ on:
   workflow_dispatch:
   push:
     branches:
+      - main
       - android-apk-native-touch
+    paths:
+      - "project.godot"
+      - "export_presets.cfg"
+      - "scripts/**"
+      - "scenes/**"
+      - "assets/**"
+      - ".github/workflows/android-apk.yml"
+  pull_request:
+    branches:
+      - main
     paths:
       - "project.godot"
       - "export_presets.cfg"
