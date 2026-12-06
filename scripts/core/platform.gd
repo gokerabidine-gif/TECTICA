@@ -93,19 +93,23 @@ static func setup_once() -> void:
 	root.content_scale_mode = Window.CONTENT_SCALE_MODE_CANVAS_ITEMS
 	root.content_scale_aspect = Window.CONTENT_SCALE_ASPECT_EXPAND
 	root.content_scale_size = ui_size()
-	# lighter rendering: SAFE preset, half-resolution 3D, no shadows or anti-aliasing, 60 FPS
+	# Native Android/iOS keeps the project's selected graphics preset, full render scale,
+	# shadows, anti-aliasing, physics rate and character LOD. The reduced profile is
+	# retained only for mobile browsers, whose WebGL/CPU path is materially different.
 	var S = preload("res://scripts/core/settings.gd")
-	S.set_preset(S.SAFE)
-	S.v.render_scale = 0.5
-	S.v.shadows = 0
-	S.v.aa = 0
-	Engine.physics_ticks_per_second = PHONE_PHYSICS_HZ
-	Engine.max_physics_steps_per_frame = PHONE_PHYSICS_STEPS
-	var Rig = load("res://scripts/characters/soldier_rig.gd")
-	Rig.lod_scale = PHONE_LOD_SCALE
-	Rig.max_anim_steps = 2
-	S.v.max_fps = 1
-	S.v.shake = minf(float(S.v.shake), 0.6)
+	var native_mobile := OS.has_feature("android") or OS.has_feature("ios")
+	if not native_mobile:
+		S.set_preset(S.SAFE)
+		S.v.render_scale = 0.5
+		S.v.shadows = 0
+		S.v.aa = 0
+		Engine.physics_ticks_per_second = PHONE_PHYSICS_HZ
+		Engine.max_physics_steps_per_frame = PHONE_PHYSICS_STEPS
+		var Rig = load("res://scripts/characters/soldier_rig.gd")
+		Rig.lod_scale = PHONE_LOD_SCALE
+		Rig.max_anim_steps = 2
+		S.v.max_fps = 1
+		S.v.shake = minf(float(S.v.shake), 0.6)
 	S.apply()
 	# a tap anywhere must not fire or aim: the sticks and buttons do that
 	for action in ["fire", "aim"]:
